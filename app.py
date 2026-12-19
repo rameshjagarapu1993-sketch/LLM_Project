@@ -56,7 +56,7 @@ def chat():
     api_key = os.getenv("NVIDIA_API_KEY")
     if not api_key:
         return jsonify(
-            {"error": "NVIDIA_API_KEY is not set in this PowerShell session."}
+            {"error": "NVIDIA_API_KEY is not configured on the server."}
         ), 500
 
     try:
