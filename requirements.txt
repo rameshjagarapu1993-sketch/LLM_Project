@@ -1,0 +1,4 @@
+Flask
+langchain-core
+langchain-nvidia-ai-endpoints
+python-dotenv

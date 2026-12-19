@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131a">
+  <title>Hi Ramesh, ask me anything</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10131a;
+      color: #eef2f8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(80, 104, 210, 0.18), transparent 38%),
+        #10131a;
+    }
+
+    .app {
+      width: min(100%, 850px);
+      height: min(850px, calc(100vh - 48px));
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #2a3040;
+      border-radius: 20px;
+      background: #171b24;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+    }
+
+    header {
+      min-height: 76px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid #2a3040;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3vw, 22px);
+      font-weight: 650;
+      letter-spacing: -0.035em;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 0 16px;
+      border: 1px solid #394154;
+      border-radius: 11px;
+      background: #222837;
+      color: #e8edf7;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: #6878b9;
+      background: #2a3244;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.55;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: min(78%, 620px);
+      padding: 13px 16px;
+      border: 1px solid #2d3443;
+      border-radius: 16px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      align-self: flex-end;
+      border-color: #5366cf;
+      border-bottom-right-radius: 5px;
+      background: #4a5fc6;
+      color: #fff;
+    }
+
+    .ai {
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+      background: #222733;
+      color: #eef2f8;
+    }
+
+    .thinking {
+      color: #aab4c7;
+      font-style: italic;
+    }
+
+    #error {
+      display: none;
+      margin: 0 24px 12px;
+      padding: 12px 14px;
+      border: 1px solid #713d4a;
+      border-radius: 10px;
+      background: #352129;
+      color: #ffb9c3;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    #error.visible {
+      display: block;
+    }
+
+    form {
+      padding: 16px 20px 20px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      border-top: 1px solid #2a3040;
+      background: #191e28;
+    }
+
+    textarea {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      max-height: 150px;
+      resize: vertical;
+      padding: 13px 15px;
+      border: 1px solid #343c4e;
+      border-radius: 12px;
+      outline: none;
+      background: #11151d;
+      color: #eef2f8;
+      font: inherit;
+      line-height: 1.4;
+    }
+
+    textarea::placeholder {
+      color: #828da2;
+    }
+
+    textarea:focus {
+      border-color: #7888ed;
+      box-shadow: 0 0 0 3px rgba(120, 136, 237, 0.16);
+    }
+
+    #send-button {
+      min-width: 82px;
+      border-color: #6275e5;
+      background: #596fe0;
+      color: white;
+    }
+
+    #send-button:hover:not(:disabled) {
+      border-color: #8290f1;
+      background: #667be9;
+    }
+
+    .hint {
+      margin: 0;
+      padding: 0 20px 13px;
+      background: #191e28;
+      color: #828da2;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0;
+      }
+
+      .app {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        border: 0;
+        border-radius: 0;
+      }
+
+      header {
+        min-height: 68px;
+        padding: 12px 16px;
+      }
+
+      #chat {
+        padding: 18px 14px;
+      }
+
+      .message {
+        max-width: 88%;
+      }
+
+      form {
+        padding: 12px;
+        gap: 8px;
+      }
+
+      #send-button {
+        min-width: 70px;
+        padding: 0 12px;
+      }
+
+      #error {
+        margin-right: 12px;
+        margin-left: 12px;
+      }
+
+      .hint {
+        padding-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Hi Ramesh, ask me anything</h1>
+      <button id="clear-button" type="button">Clear chat</button>
+    </header>
+
+    <section id="chat" aria-live="polite" aria-label="Chat messages"></section>
+    <div id="error" role="alert"></div>
+
+    <form id="chat-form">
+      <textarea
+        id="message"
+        rows="1"
+        placeholder="Type your question..."
+        aria-label="Your message"
+        autocomplete="off"
+        required
+      ></textarea>
+      <button id="send-button" type="submit">Send</button>
+    </form>
+    <p class="hint">Enter to send · Shift + Enter for a new line</p>
+  </main>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message");
+    const chat = document.getElementById("chat");
+    const errorBox = document.getElementById("error");
+    const sendButton = document.getElementById("send-button");
+    const clearButton = document.getElementById("clear-button");
+    let isSending = false;
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add("visible");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("visible");
+    }
+
+    function addMessage(text, className) {
+      const message = document.createElement("div");
+      message.className = `message ${className}`;
+      message.textContent = text;
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
+      return message;
+    }
+
+    function setBusy(busy) {
+      isSending = busy;
+      input.disabled = busy;
+      sendButton.disabled = busy;
+      clearButton.disabled = busy;
+    }
+
+    function handleStreamEvent(line, replyBox, state) {
+      if (!line.trim()) {
+        return;
+      }
+
+      const event = JSON.parse(line);
+      if (event.type === "chunk") {
+        if (!state.hasAnswer) {
+          replyBox.textContent = "";
+          replyBox.classList.remove("thinking");
+          state.hasAnswer = true;
+        }
+        replyBox.textContent += event.text;
+        chat.scrollTop = chat.scrollHeight;
+      } else if (event.type === "error") {
+        state.error = event.message;
+      }
+    }
+
+    async function sendMessage() {
+      if (isSending) {
+        return;
+      }
+
+      clearError();
+      const message = input.value.trim();
+      if (!message) {
+        return;
+      }
+
+      addMessage(message, "user");
+      input.value = "";
+      const replyBox = addMessage("Thinking...", "ai thinking");
+      const state = { hasAnswer: false, error: "" };
+      setBusy(true);
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || "The chat request failed.");
+        }
+        if (!response.body) {
+          throw new Error("Your browser could not read the streamed response.");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+          for (const line of lines) {
+            handleStreamEvent(line, replyBox, state);
+          }
+
+          if (done) {
+            if (buffer.trim()) {
+              handleStreamEvent(buffer, replyBox, state);
+            }
+            break;
+          }
+        }
+
+        if (state.error) {
+          throw new Error(state.error);
+        }
+      } catch (error) {
+        if (!state.hasAnswer) {
+          replyBox.remove();
+        }
+        showError(error.message || "Something went wrong. Please try again.");
+      } finally {
+        setBusy(false);
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage();
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    clearButton.addEventListener("click", async () => {
+      clearButton.disabled = true;
+      clearError();
+      try {
+        const response = await fetch("/clear", { method: "POST" });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || "Could not clear the conversation.");
+        }
+        chat.replaceChildren();
+      } catch (error) {
+        showError(error.message || "Could not clear the conversation.");
+      } finally {
+        clearButton.disabled = isSending;
+      }
+    });
+  </script>
+</body>
+</html>
