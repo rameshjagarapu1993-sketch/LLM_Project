@@ -309,6 +309,7 @@
       const event = JSON.parse(line);
       if (event.type === "chunk") {
         if (!state.hasAnswer) {
+          state.firstChunkAt = performance.now();
           replyBox.textContent = "";
           replyBox.classList.remove("thinking");
           state.hasAnswer = true;
@@ -331,6 +332,10 @@
         return;
       }
 
+      const requestStartedAt = performance.now();
+      let responseHeadersAt = null;
+      let requestId = null;
+      let httpStatus = null;
       addMessage(message, "user");
       input.value = "";
       const replyBox = addMessage("Thinking...", "ai thinking");
@@ -343,6 +348,9 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message })
         });
+        responseHeadersAt = performance.now();
+        requestId = response.headers.get("X-Request-ID");
+        httpStatus = response.status;
 
         if (!response.ok) {
           const data = await response.json();
@@ -383,6 +391,17 @@
         }
         showError(error.message || "Something went wrong. Please try again.");
       } finally {
+        console.info("chat_timing", {
+          request_id: requestId,
+          http_status: httpStatus,
+          client_fetch_to_headers_ms: responseHeadersAt === null
+            ? null
+            : Math.round(responseHeadersAt - requestStartedAt),
+          client_ttft_ms: state.firstChunkAt === undefined
+            ? null
+            : Math.round(state.firstChunkAt - requestStartedAt),
+          client_total_ms: Math.round(performance.now() - requestStartedAt)
+        });
         setBusy(false);
         input.focus();
       }
